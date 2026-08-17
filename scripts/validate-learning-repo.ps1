@@ -31,8 +31,7 @@ function Resolve-ReparseAwarePath {
 }
 function Remove-MarkdownNonVisibleContent {
     param([string] $Content)
-    $working=[regex]::Replace($Content,'(?s)<!--.*?(?:-->|$)','')
-    $working=[regex]::Replace($working,'\A---\s*\r?\n.*?\r?\n---(?:\r?\n|\z)','',[Text.RegularExpressions.RegexOptions]::Singleline)
+    $working=[regex]::Replace($Content,'\A---\s*\r?\n.*?\r?\n---(?:\r?\n|\z)','',[Text.RegularExpressions.RegexOptions]::Singleline)
     $builder=[Text.StringBuilder]::new(); $fenceCharacter=$null; $fenceLength=0
     foreach($line in ($working -split '\r?\n',-1)) {
         if($null -ne $fenceCharacter) {
@@ -45,9 +44,11 @@ function Remove-MarkdownNonVisibleContent {
             $fence=$opening.Groups['fence'].Value; $candidateCharacter=$fence.Substring(0,1)
             if($candidateCharacter -ne '`' -or -not $opening.Groups['info'].Value.Contains('`')) { $fenceCharacter=$candidateCharacter; $fenceLength=$fence.Length; continue }
         }
+        if($line -match '^(?: {4}|\t)') { continue }
         [void]$builder.AppendLine($line)
     }
-    [regex]::Replace($builder.ToString(),'(?s)(?<ticks>`+).*?\k<ticks>','')
+    $working=[regex]::Replace($builder.ToString(),'(?s)(?<ticks>`+).*?\k<ticks>','')
+    [regex]::Replace($working,'(?s)<!--.*?(?:-->|$)','')
 }
 function Get-MarkdownLinkTargets {
     param([string] $Content)

@@ -126,6 +126,33 @@ try {
     Invoke-ValidationCase $fixtureRoot 1 'outline marker hidden in fenced code' 'ERROR: outline must contain the required lifecycle marker: tracks/pi05/outlines/01-title.md'
 
     Reset-Fixture $fixtureRoot
+    $outline = Join-Path $fixtureRoot 'tracks\pi05\outlines\01-title.md'
+    Write-RepositoryText $outline ((Read-RepositoryText $outline).Replace((Get-OutlineState), "    $(Get-OutlineState)"))
+    Invoke-ValidationCase $fixtureRoot 1 'outline marker hidden in four-space indented code' 'ERROR: outline must contain the required lifecycle marker: tracks/pi05/outlines/01-title.md'
+
+    Reset-Fixture $fixtureRoot
+    $outline = Join-Path $fixtureRoot 'tracks\pi05\outlines\01-title.md'
+    Write-RepositoryText $outline ((Read-RepositoryText $outline).Replace((Get-OutlineState), "`t$(Get-OutlineState)"))
+    Invoke-ValidationCase $fixtureRoot 1 'outline marker hidden in tab-indented code' 'ERROR: outline must contain the required lifecycle marker: tracks/pi05/outlines/01-title.md'
+
+    Reset-Fixture $fixtureRoot
+    $outline = Join-Path $fixtureRoot 'tracks\pi05\outlines\01-title.md'
+    $fencedCommentThenMarker = '```text' + "`n<!--`n" + '```' + "`n`n" + (Get-OutlineState)
+    Write-RepositoryText $outline ((Read-RepositoryText $outline).Replace((Get-OutlineState), $fencedCommentThenMarker))
+    Invoke-ValidationCase $fixtureRoot 0 'unclosed HTML comment inside fenced code preserves visible marker'
+
+    Reset-Fixture $fixtureRoot
+    $outline = Join-Path $fixtureRoot 'tracks\pi05\outlines\01-title.md'
+    Write-RepositoryText $outline ((Read-RepositoryText $outline).Replace((Get-OutlineState), "    <!--`n`n$(Get-OutlineState)"))
+    Invoke-ValidationCase $fixtureRoot 0 'unclosed HTML comment inside indented code preserves visible marker'
+
+    Reset-Fixture $fixtureRoot
+    $outline = Join-Path $fixtureRoot 'tracks\pi05\outlines\01-title.md'
+    $inlineCommentThenMarker = '`<!--`' + "`n`n" + (Get-OutlineState)
+    Write-RepositoryText $outline ((Read-RepositoryText $outline).Replace((Get-OutlineState), $inlineCommentThenMarker))
+    Invoke-ValidationCase $fixtureRoot 0 'unclosed HTML comment inside inline code preserves visible marker'
+
+    Reset-Fixture $fixtureRoot
     Add-RepositoryText (Join-Path $fixtureRoot 'articles\fixture-article.md') 'C:\Users\Example\notes.md'
     Invoke-ValidationCase $fixtureRoot 1 'Windows absolute Markdown path' 'ERROR: Windows absolute path found in articles/fixture-article.md'
 
