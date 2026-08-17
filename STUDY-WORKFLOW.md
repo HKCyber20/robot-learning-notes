@@ -28,4 +28,4 @@ git commit -m "study: explain self-attention routing"
 git push
 ```
 
-For structural migrations or broad reorganizations, use a separate branch and review the diff before merging.
+Ordinary daily learning may use `main` after synchronization. For structural migrations or broad reorganizations, use a separate branch, open a PR, and review the PR before merging.
