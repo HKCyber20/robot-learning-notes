@@ -63,15 +63,15 @@
 
 ---
 
-### Task 1: Establish the GitHub baseline and content branch
+### Task 1: Establish the GitHub baseline for the isolated content branch
 
 **Files:**
 - Existing: `docs/superpowers/specs/2026-08-16-robot-learning-notes-design.md`
 - Existing: `docs/superpowers/plans/2026-08-17-robot-learning-notes.md`
 
 **Interfaces:**
-- Consumes: approved public-repository design and an authenticated GitHub CLI session.
-- Produces: public remote `origin`, remote `main`, and local branch `agent/organize-learning-repo`.
+- Consumes: approved public-repository design, the existing isolated branch `agent/organize-learning-repo`, and an authenticated GitHub CLI session.
+- Produces: public remote `origin` and remote `main`; the isolated content branch remains local until Task 8.
 
 - [ ] **Step 1: Confirm the local baseline contains only intentional tracked files**
 
@@ -83,7 +83,7 @@ git -c safe.directory=$($PWD.Path) log --oneline --decorate -5
 git -c safe.directory=$($PWD.Path) ls-files
 ```
 
-Expected: `main` contains the approved design commit and, after the plan is committed, the implementation-plan commit. The current learning note and `tmp/` may still be untracked; they must not be included in the initial remote baseline.
+Expected: the linked worktree is on `agent/organize-learning-repo`, based on local `main`. The original checkout may still contain the current learning note and `tmp/` as untracked files; neither may be included in the initial remote baseline.
 
 - [ ] **Step 2: Verify GitHub CLI and authentication**
 
@@ -115,26 +115,25 @@ Run:
 ```powershell
 gh repo create "$taskLogin/robot-learning-notes" `
   --public `
-  --source . `
-  --remote origin `
-  --push `
   --description "Personal notes on robot learning, VLM/VLA, π0, and π0.5"
+git -c safe.directory=$($PWD.Path) remote add origin "https://github.com/$taskLogin/robot-learning-notes.git"
+git -c safe.directory=$($PWD.Path) push -u origin main
 ```
 
-Expected: GitHub creates a Public repository, adds `origin`, and pushes local `main` without including untracked files.
+Expected: GitHub creates a Public repository, `origin` points to it, and only committed local `main` is pushed; the isolated branch is not pushed yet.
 
-- [ ] **Step 5: Verify the remote and create the content branch**
+- [ ] **Step 5: Verify the remote and isolated content branch**
 
 Run:
 
 ```powershell
 git -c safe.directory=$($PWD.Path) remote -v
 git -c safe.directory=$($PWD.Path) ls-remote --heads origin main
-git -c safe.directory=$($PWD.Path) switch -c agent/organize-learning-repo
+git -c safe.directory=$($PWD.Path) branch --show-current
 git -c safe.directory=$($PWD.Path) status -sb
 ```
 
-Expected: `origin` points to the new repository, remote `main` exists, and the current branch is `agent/organize-learning-repo`.
+Expected: `origin` points to the new repository, remote `main` exists, and the existing isolated branch remains `agent/organize-learning-repo`.
 
 ---
 
@@ -161,6 +160,7 @@ Create `.gitignore` with exactly these categories:
 
 ```gitignore
 # Local working data
+.worktrees/
 tmp/
 *.bak
 *.tmp
@@ -281,7 +281,7 @@ git -c safe.directory=$($PWD.Path) add -- .gitignore .gitattributes LICENSE READ
 git -c safe.directory=$($PWD.Path) commit -m "establish learning repository workflow"
 ```
 
-Expected: only the listed governance and template files are committed. The original root learning note and `tmp/` remain outside this commit.
+Expected: only the listed governance and template files are committed. The original checkout's learning note and `tmp/` remain outside this worktree and commit.
 
 ---
 
@@ -300,15 +300,14 @@ Expected: only the listed governance and template files are committed. The origi
 - Create: `tracks/pi05/prerequisites/08-vlm-and-vla.md`
 - Create: `tracks/pi05/prerequisites/09-generative-action-intuition.md`
 - Create: `tracks/pi05/prerequisites/appendix-state-expansion.md`
-- Remove after successful migration: root-level Chinese-named learning-note file
 
 **Interfaces:**
-- Consumes: the root foundation note and approved prerequisite Markdown files under `$env:PI05_SOURCE_DOCS`.
+- Consumes: the approved foundation note at `$env:FOUNDATION_NOTE_SOURCE` and approved prerequisite Markdown files under `$env:PI05_SOURCE_DOCS`.
 - Produces: lifecycle-tagged foundation and first-stage content linked only through repository-relative paths.
 
 - [ ] **Step 1: Resolve and verify the approved read-only source**
 
-Set `$env:PI05_SOURCE_DOCS` in the execution shell to the local directory that contains `pi05-learning-order.md`, `pi05-learning-roadmap.md`, and `pi05-prerequisites/`. Do not write this value into repository files.
+Set `$env:PI05_SOURCE_DOCS` in the execution shell to the local directory that contains `pi05-learning-order.md`, `pi05-learning-roadmap.md`, and `pi05-prerequisites/`. Set `$env:FOUNDATION_NOTE_SOURCE` to the original checkout's Chinese-named learning-note file. Do not write either value into repository files.
 
 Run:
 
@@ -316,13 +315,14 @@ Run:
 $taskSource = (Resolve-Path -LiteralPath $env:PI05_SOURCE_DOCS).Path
 Test-Path -LiteralPath (Join-Path $taskSource 'pi05-learning-order.md')
 Test-Path -LiteralPath (Join-Path $taskSource 'pi05-prerequisites\01-robot-task-objects.md')
+Test-Path -LiteralPath $env:FOUNDATION_NOTE_SOURCE
 ```
 
-Expected: both checks return `True`. If either returns `False`, stop before copying.
+Expected: all three checks return `True`. If any check returns `False`, stop before copying.
 
-- [ ] **Step 2: Move the foundation note into its final location**
+- [ ] **Step 2: Copy the foundation note into its final location**
 
-Move the root learning note to `notes/foundations/neural-networks-and-vlm.md`, preserving its full Chinese content. Add this front matter:
+Copy `$env:FOUNDATION_NOTE_SOURCE` to `notes/foundations/neural-networks-and-vlm.md`, preserving its full Chinese content. Do not modify or delete the original checkout's source file. Add this front matter:
 
 ```yaml
 ---
@@ -408,7 +408,7 @@ git -c safe.directory=$($PWD.Path) add -- notes/foundations tracks/pi05/prerequi
 git -c safe.directory=$($PWD.Path) commit -m "migrate foundations and pi0.5 prerequisites"
 ```
 
-Expected: the old root note is absent and only its final English-path replacement plus prerequisite content is committed.
+Expected: the isolated worktree contains only the final English-path note plus prerequisite content; the original checkout's source note remains untouched.
 
 ---
 
@@ -772,7 +772,7 @@ git -c safe.directory=$($PWD.Path) diff --name-status main...HEAD
 git -c safe.directory=$($PWD.Path) status --short
 ```
 
-Expected: tests and repository validation pass; diff check prints nothing; diff contains only the approved repository structure; `tmp/` is ignored; no original root learning note remains untracked.
+Expected: tests and repository validation pass; diff check prints nothing; diff contains only the approved repository structure; `tmp/` and `.worktrees/` are ignored; the isolated worktree has no duplicate root learning note.
 
 - [ ] **Step 5: Review for accidental personal data and unapproved binaries**
 
