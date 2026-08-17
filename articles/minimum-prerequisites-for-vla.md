@@ -72,7 +72,7 @@ $$
 
 这是调试机器人时非常实用的判断框架。如果模型看起来已经识别到目标，但机械臂总向错误方向移动，问题未必出在语义理解；更可能出在相机外参、坐标转换、时间同步或动作定义。
 
-对初学者来说，现在不必推导所有齐次变换矩阵。先建立一个工程直觉就够了：**视觉、状态和动作必须在同一套几何关系中对齐。** 想补足几何基础时，可以阅读 Modern Robotics 的坐标变换章节。
+对初学者来说，现在不必推导所有齐次变换矩阵。先建立一个工程直觉就够了：**视觉、状态和动作必须在同一套几何关系中对齐。** 想补足几何基础时，可以阅读 Modern Robotics 的坐标变换章节。[8]
 
 ## 4. 真正的机器人控制是闭环，而不是“一次生成到底”
 
@@ -168,6 +168,7 @@ Diffusion Policy 将动作轨迹视为从噪声逐步恢复的对象；Flow Matc
 5. [Vision Transformer](../references/README.md#vision-transformer)：图像 patch 如何成为视觉 token。
 6. [Diffusion Policy](../references/README.md#diffusion-policy)：动作轨迹、条件输入与 action horizon。
 7. [Flow Matching](../references/README.md#flow-matching)：从噪声到数据分布的向量场直觉。
+8. Lynch and Park, [Modern Robotics](https://modernrobotics.northwestern.edu/)。重点读：刚体变换、坐标系与末端执行器。
 
 ---
 
