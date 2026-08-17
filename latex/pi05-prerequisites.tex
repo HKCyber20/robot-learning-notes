@@ -1,0 +1,182 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{amsmath}
+\usepackage{listings}
+
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true, linkcolor=blue, urlcolor=blue}
+\setlist{itemsep=0.3em}
+
+\title{\textbf{$\pi_{0.5}$ 学习路线：第一阶段最小前置知识}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{学习目标}
+
+本阶段的目标不是系统学习完整的机器人学或深度学习，而是建立阅读 $\pi_0$、$\pi_{0.5}$ 论文和 openpi 代码所需的最小概念体系。完成后，应能理解从观测、语言和机器人状态到连续动作的基本数据流。
+
+\section{第一组：机器人世界与动作表达}
+
+\subsection{机器人任务的基本对象}
+
+机器人学习的基本问题是：机器人在当前时刻看到了什么，处于什么状态，接收到什么任务指令，下一步应该做什么。
+
+\begin{equation}
+\pi(a_t \mid o_t, s_t, l)
+\end{equation}
+
+其中 $o_t$ 表示观测，$s_t$ 表示机器人状态，$l$ 表示语言指令，$a_t$ 表示动作。
+
+\begin{description}
+  \item[Observation] 机器人在某时刻获得的图像、深度、传感器读数等输入。
+  \item[State] 机器人或环境的状态描述，如关节位置、末端位姿和夹爪状态。
+  \item[Action] 机器人下一步执行的控制量。
+  \item[Trajectory] 连续的状态--动作序列。
+  \item[Episode] 一次从开始到成功、失败或超时结束的完整任务。
+  \item[Policy] 从输入观测到动作的策略函数。
+\end{description}
+
+\subsection{机器人动作空间}
+
+动作空间规定机器人如何被控制。常见形式包括关节空间动作、末端执行器动作和夹爪动作。
+
+关节空间动作可以写成：
+
+\begin{equation}
+a_t = [q_1, q_2, \ldots, q_n, g]
+\end{equation}
+
+末端执行器动作可以写成：
+
+\begin{equation}
+a_t = [x,y,z,\mathrm{roll},\mathrm{pitch},\mathrm{yaw},g]
+\end{equation}
+
+不同机器人具有不同的关节数、夹爪和控制范围，因此多机器人训练需要处理动作表示、归一化和 embodiment 对齐。
+
+\subsection{坐标系与相机观测}
+
+图像通常在相机坐标系中表达，而动作可能在机器人基座坐标系、末端坐标系或世界坐标系中表达。相机内参描述成像几何，外参描述相机相对于机器人或世界的位置和姿态。
+
+因此，视觉识别正确并不保证动作方向正确；标定、坐标转换、图像延迟和深度误差都可能导致执行失败。
+
+\section{第二组：时间与机器人控制循环}
+
+\subsection{时间、控制频率与闭环}
+
+真实机器人通常反复执行以下循环：
+
+\begin{lstlisting}[basicstyle=\ttfamily]
+观察 -> 预测 -> 执行 -> 新观察 -> 修正
+\end{lstlisting}
+
+策略可能一次预测未来多个动作：
+
+\begin{equation}
+[a_t,a_{t+1},\ldots,a_{t+H-1}]
+\end{equation}
+
+这称为 action chunk。实际执行时，通常只执行其中的一部分，然后重新观察并预测，这种方式称为 receding horizon。控制频率、推理延迟和动作块长度共同影响动作平滑度与实时性。
+
+\section{第三组：从示范到策略}
+
+\subsection{监督学习的最小概念}
+
+在最简单的行为克隆中，训练样本为：
+
+\begin{equation}
+x = \text{图像} + \text{语言指令} + \text{机器人状态}, \qquad y = \text{专家动作}
+\end{equation}
+
+模型通过损失函数学习使预测动作接近专家动作。例如最简单的动作回归损失为：
+
+\begin{equation}
+\mathcal{L}=\lVert a_{\mathrm{pred}}-a_{\mathrm{expert}}\rVert^2
+\end{equation}
+
+但 $\pi_{0.5}$ 还可能使用语言、物体检测和语义子任务等不同类型的监督。
+
+\subsection{行为克隆与分布偏移}
+
+行为克隆将专家示范转化为监督学习数据。其核心问题是：模型一次小的预测偏差可能使机器人进入专家轨迹没有覆盖的状态，随后错误不断累积。
+
+\begin{lstlisting}[basicstyle=\ttfamily]
+小偏差 -> 新状态 -> 更大偏差 -> 任务失败
+\end{lstlisting}
+
+DAgger 论文讨论了如何在模型实际访问到的状态上继续获得专家监督。$\pi_{0.5}$ 的开放环境泛化还依赖多样数据、高层语义分解和闭环执行，不能简单归因于行为克隆本身。
+
+\section{第四组：多模态模型与动作生成}
+
+\subsection{Transformer 最小概念}
+
+Transformer 让序列中的不同元素进行信息交互。文本词元、图像 patch 和机器人状态都可以被转换为向量表示，并作为模型上下文的一部分。
+
+需要掌握的关键词包括 token、embedding、attention、self-attention、位置表示和 context。
+
+\begin{lstlisting}[basicstyle=\ttfamily]
+图像 -> 视觉 token
+语言 -> 文本 token
+状态 -> 状态 embedding
+                 |
+                 v
+           Transformer 表示
+\end{lstlisting}
+
+\subsection{VLM 与 VLA}
+
+视觉语言模型通常完成：
+
+\begin{equation}
+\text{图像} + \text{语言} \longrightarrow \text{文本或语义结果}
+\end{equation}
+
+视觉语言动作模型进一步加入机器人状态和动作输出：
+
+\begin{equation}
+\text{图像} + \text{语言} + \text{状态} \longrightarrow \text{机器人动作}
+\end{equation}
+
+因此，VLA 不只是将输出层改成数字，还需要处理连续控制、时间序列、动作安全和不同机器人 embodiment。
+
+\subsection{生成式动作策略的最小直觉}
+
+同一任务往往存在多条合理轨迹。因此，动作策略可以学习条件动作分布，而不是只回归一个平均动作。
+
+\begin{equation}
+\text{图像} + \text{语言} + \text{状态}
+\longrightarrow \text{一条合理的动作轨迹}
+\end{equation}
+
+Diffusion Policy 可以直观理解为从噪声逐步得到动作；Flow Matching 可以理解为学习从噪声分布流向动作分布的方向场；Action Chunking 则表示一次生成未来一段动作。
+
+\section{阶段验收}
+
+完成本阶段后，应能够解释：
+
+\begin{enumerate}
+  \item observation、state、action、trajectory 和 episode 的区别；
+  \item 关节动作与末端位姿动作的区别；
+  \item 坐标系和相机标定为什么影响执行；
+  \item 为什么机器人需要闭环控制；
+  \item 行为克隆中的分布偏移与错误累积；
+  \item VLM 和 VLA 的输出差异；
+  \item 为什么 $\pi_{0.5}$ 的动作部分可以被视为条件生成的动作轨迹。
+\end{enumerate}
+
+\section{下一阶段}
+
+下一阶段学习行为克隆、模仿学习和机器人数据，重点阅读 DAgger 与 Diffusion Policy，并开始把上述概念映射到真实数据格式。
+
+\end{document}
