@@ -1,0 +1,133 @@
+\documentclass[UTF8,a4paper,12pt]{ctexart}
+\usepackage{geometry}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{listings}
+\geometry{margin=2.5cm}
+\hypersetup{colorlinks=true,linkcolor=blue,urlcolor=blue}
+\setlist{itemsep=0.3em}
+\title{\textbf{$\pi_{0.5}$ 系统学习路线}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{学习目标}
+
+最终能够解释 $\pi_{0.5}$ 的架构和数据流，读懂相关论文，运行 openpi，完成小规模微调，并分析模型失败原因。
+
+\section{第一阶段：最小前置知识}
+
+\subsection{机器人世界与动作表达}
+
+需要理解 observation、state、action、trajectory、episode 和 policy。策略可以表示为：
+\begin{equation}
+\pi(a_t \mid o_t,s_t,l)
+\end{equation}
+其中 $o_t$ 是观测，$s_t$ 是机器人状态，$l$ 是语言指令，$a_t$ 是动作。
+
+动作空间包括关节空间动作、末端位姿动作和夹爪动作。不同机器人具有不同的动作维度、坐标系和控制范围，因此多机器人训练需要 embodiment 对齐。
+
+\subsection{时间与控制循环}
+
+真实机器人不断执行：
+\begin{lstlisting}[basicstyle=\ttfamily]
+观察 -> 预测 -> 执行 -> 新观察 -> 修正
+\end{lstlisting}
+策略可能一次预测未来多个动作，即 action chunk：
+\begin{equation}
+[a_t,a_{t+1},\ldots,a_{t+H-1}]
+\end{equation}
+实际执行时通常只执行一部分，再重新预测，这就是 receding horizon。
+
+\subsection{从示范到策略}
+
+行为克隆把示范数据转化为监督学习样本：
+\begin{equation}
+x=\text{图像}+\text{语言}+\text{状态},\qquad y=\text{专家动作}
+\end{equation}
+主要风险是分布偏移：模型的小误差使机器人进入训练数据没有覆盖的状态，随后错误不断累积。
+
+\subsection{多模态模型与动作生成}
+
+Transformer 将图像 token、语言 token 和状态 embedding 组织为多模态上下文。VLM 通常输出文本或语义结果；VLA 还要输出机器人动作：
+\begin{equation}
+\text{图像}+\text{语言}+\text{状态}\longrightarrow\text{机器人动作}
+\end{equation}
+生成式动作策略把动作看作条件分布。Diffusion 可以理解为从噪声逐步生成动作，Flow Matching 可以理解为学习从噪声分布流向动作分布的向量场。
+
+\section{第二阶段：行为克隆、模仿学习与机器人数据}
+
+本阶段学习 demonstration、episode、temporal window、行为克隆、covariate shift 和 embodiment metadata。需要能够从轨迹中切出图像、语言、状态和动作块，并检查时间戳、动作单位、图像尺寸和任务结果。
+
+推荐阅读 DAgger 和 Diffusion Policy。实践上，先读取一条 episode，打印字段 shape，画出图像与动作对应关系，并按 episode 划分训练集和验证集。
+
+\section{第三阶段：Transformer、视觉编码器与 VLM}
+
+本阶段依次学习 self-attention、位置编码、图像 patch、视觉 token、文本 token、跨模态融合和状态 embedding。重点问题是：图像、语言和状态如何进入模型，以及 VLM backbone 与动作专家如何分工。
+
+推荐阅读 Attention Is All You Need、ViT 和 RT-2。实践上应画出：
+\begin{lstlisting}[basicstyle=\ttfamily]
+图像 -> 视觉 token
+语言 -> 文本 token
+状态 -> 状态 embedding
+                 -> 多模态上下文
+\end{lstlisting}
+
+\section{第四阶段：生成式动作策略}
+
+本阶段学习 Diffusion Policy、Flow Matching 和 Action Chunking。核心数据流为：
+\begin{lstlisting}[basicstyle=\ttfamily]
+噪声 + 图像/语言/状态条件 -> 多步生成 -> 动作轨迹
+\end{lstlisting}
+实践任务包括绘制二维 toy example，记录 action chunk shape，比较不同推理步数和动作块长度，并观察滚动执行的效果。
+
+\section{第五阶段：$\pi_0$ 与 openpi}
+
+先完整阅读 $\pi_0$ 论文，再阅读代码。阅读重点是 VLM backbone、action expert、Flow Matching 目标、动作归一化、推理循环和数据 schema。建立张量追踪表，记录每个阶段的 shape、dtype、时间长度和归一化方式。
+
+\section{第六阶段：$\pi_{0.5}$ 与 co-training}
+
+$\pi_{0.5}$ 的关键变化是异构数据协同训练和高层语义子任务预测，而不是简单替换 backbone。重点阅读多机器人数据、语言和网页数据、hybrid multimodal examples、semantic subtask prediction 以及消融实验。
+
+关键数据流为：
+\begin{lstlisting}[basicstyle=\ttfamily]
+复杂语言任务 -> 高层语义子任务 -> 低层动作专家 -> 动作块 -> 闭环执行
+\end{lstlisting}
+
+需要明确：高层语义不是事后解释；论文系统和开源 checkpoint 的数据与完整推理能力不一定完全一致；开放世界泛化必须结合实验条件理解。
+
+\section{第七阶段：openpi 推理、数据和微调}
+
+实践顺序是：配置环境和 checkpoint，运行官方推理，打印输入输出 shape，在仿真中评估，再进行单一简单任务的小规模微调。数据检查包括时间戳、坐标系、归一化、episode 完整性、按 episode 划分和夹爪标签。
+
+真实机器人测试必须设置速度和空间边界、急停、人工接管和空载验证。
+
+\section{第八阶段：实验设计、失败分析与复现边界}
+
+建议指标包括单步误差、单任务成功率、长任务完成率、陌生物体泛化率、动作平滑度、恢复能力、推理延迟和有效控制频率。
+
+失败应分类为视觉、语义、规划、动作生成、控制或数据问题。每次实验记录 checkpoint、代码版本、数据版本、硬件、推理参数、结果、失败视频和证据。
+
+成功加载 checkpoint、在单个任务上运行成功和复现论文完整结果是三件不同的事。
+
+\section{最终验收}
+
+完成路线后，应能画出：
+\begin{lstlisting}[basicstyle=\ttfamily]
+图像 + 语言 + 机器人状态
+          -> 多模态模型
+          -> 动作生成专家
+          -> action chunk
+          -> 执行一部分动作
+          -> 重新观察闭环
+\end{lstlisting}
+
+并能用论文和实验数据解释 $\pi_0$ 与 $\pi_{0.5}$ 的差异。
+
+\end{document}
