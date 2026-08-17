@@ -422,6 +422,3 @@ $$
 - [π0.5 论文（本地 PDF）](../../../references/README.md#pi05)：重点关注第 III、IV 节中的异构预训练、离散 action token、action expert 与 Flow Matching。
 - [π0 论文（本地 PDF）](../../../references/README.md#pi0)：用于理解连续动作生成与 action expert 的基础设计。
 - [Flow Matching 论文（本地 PDF）](../../../references/README.md#flow-matching)：用于理解速度场监督的理论背景。
-
-
-

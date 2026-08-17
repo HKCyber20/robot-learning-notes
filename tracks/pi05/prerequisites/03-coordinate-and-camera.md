@@ -487,5 +487,3 @@ $$
 - [π0.5 论文（arXiv）](https://arxiv.org/abs/2504.16054)
 - [01：机器人任务的基本对象](01-robot-task-objects.md)：复习 \(o_t\)、\(q_t\)、\(a_t\) 与闭环任务定义。
 - [02：机器人动作与动作空间](02-action-space.md)：复习末端/关节动作、坐标 frame 与动作块。
-
-

@@ -467,6 +467,3 @@ $$
 - [π0.5 论文（本地 PDF）](../../../references/README.md#pi05)：重点关注多模态观察、高层文本子任务与连续 action expert 的关系。
 - [π0 论文（本地 PDF）](../../../references/README.md#pi0)：用于理解共享视觉—语言表征与连续动作专家如何协同。
 - [Attention Is All You Need（arXiv）](https://arxiv.org/abs/1706.03762)：Transformer、缩放点积注意力与多头注意力的原始论文。
-
-
-

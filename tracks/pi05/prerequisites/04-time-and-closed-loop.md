@@ -418,6 +418,3 @@ $$
 - [π0.5 论文（本地 PDF）](../../../references/README.md#pi05)：重点关注第 III、IV 节中层级推理、action expert、动作块和移动操作系统的描述。
 - [π0 论文（本地 PDF）](../../../references/README.md#pi0)：用于理解连续动作块与 Flow Matching action expert 的基础设计。
 - [Diffusion Policy（本地 PDF）](../../../references/README.md#diffusion-policy)：用于补充动作块、滚动时域控制与视觉运动策略的背景。
-
-
-

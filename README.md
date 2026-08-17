@@ -11,6 +11,7 @@ This repository records a personal learning route through neural networks, VLMs,
 - Follow the [study workflow](STUDY-WORKFLOW.md) before beginning a learning unit.
 - Start with the [neural networks and VLM foundations note](notes/foundations/neural-networks-and-vlm.md).
 - Navigate the [π0.5 learning track](tracks/pi05/README.md).
+- Consult the [primary-reference index](references/README.md) when recording evidence.
 - Check the current [progress snapshot](PROGRESS.md).
 
 ## Learning tracks
@@ -31,14 +32,14 @@ Forty π0.5 articles are outlines under continuous development; they do not clai
 
 ## Current snapshot
 
-The repository governance and templates are in place. Learning-content migration is tracked honestly in [PROGRESS.md](PROGRESS.md) and will replace provisional entries with exact counts as material is added.
+The repository contains 12 detailed learning articles currently marked `learning` (two foundations/standalone articles and ten stage-1 prerequisites) and 40 detailed `outline` articles across π0.5 stages 2–8. Stage overview pages are navigation and plan documents; they are intentionally excluded from these detailed-article counts. See [PROGRESS.md](PROGRESS.md) for the per-stage snapshot and next recommended article.
 
 ## Repository map
 
 - `notes/` holds cross-track foundations.
 - `tracks/pi05/` holds the π0.5 route, stages, and outlines.
 - `articles/` holds standalone learning articles.
-- `references/` holds primary-source reading guidance.
+- [`references/`](references/README.md) holds primary-source reading guidance.
 - `templates/` holds repeatable note, paper-reading, and experiment-log formats.
 - `latex/` holds source-only printable snapshots.
 

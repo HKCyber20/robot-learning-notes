@@ -387,5 +387,3 @@ $$
 - [π0.5 论文（本地 PDF）](../../../references/README.md#pi05)：重点阅读第 III、IV 节和图 3、图 5。
 - [π0.5 论文（arXiv）](https://arxiv.org/abs/2504.16054)
 - [π0 论文（本地 PDF）](../../../references/README.md#pi0)：用于理解 action expert 与 Flow Matching 的基础设计。
-
-

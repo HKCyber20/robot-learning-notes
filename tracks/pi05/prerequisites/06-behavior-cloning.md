@@ -317,6 +317,3 @@ DAgger 的本质是把“专家只在自己熟悉的状态上标注”改成“�
 - [DAgger 论文（arXiv）](https://arxiv.org/abs/1011.0686)
 - [π0.5 论文（本地 PDF）](../../../references/README.md#pi05)：重点关注层级推理、异构数据和闭环动作生成。
 - [π0 论文（本地 PDF）](../../../references/README.md#pi0)：用于理解连续 action expert 与动作块生成。
-
-
-
