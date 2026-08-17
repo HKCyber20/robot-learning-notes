@@ -1,1 +1,25 @@
+# Local working data
 .worktrees/
+tmp/
+*.bak
+*.tmp
+
+# Papers and rendered documents
+*.pdf
+
+# LaTeX build artifacts
+build/
+*.aux
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.xdv
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
